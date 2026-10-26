@@ -784,7 +784,15 @@ submitBtn.addEventListener("click", async ()=>{
 
     }
 
-    alert("✅ Submit Engine ทำงานแล้ว");
+       // ตรวจสอบคะแนนทั้ง 3 ครั้งก่อนส่ง
+const attemptScores = [score1, score2, score3];
+
+if (!attemptScores.every(
+    score => Number.isFinite(score) && score >= 0 && score <= 100
+)) {
+    alert("ไม่พบคะแนนครบทั้ง 3 ครั้ง กรุณาตรวจสอบผลการทดลองก่อนส่ง");
+    return;
+}
     // ===============================
 // เตรียมข้อมูลสำหรับส่ง
 // ===============================
@@ -806,13 +814,27 @@ formData.append(
     document.getElementById("studentRoom").value
 );
 
-formData.append("r", currentR);
-formData.append("g", currentG);
-formData.append("b", currentB);
-
+formData.append("r", bestRGB.r);
+formData.append("g", bestRGB.g);
+formData.append("b", bestRGB.b);
 formData.append(
     "similarity",
     bestScore.toFixed(2)
+);
+// คะแนนการทดลองทั้ง 3 ครั้ง
+formData.append(
+    "score1",
+    Number(score1).toFixed(2)
+);
+
+formData.append(
+    "score2",
+    Number(score2).toFixed(2)
+);
+
+formData.append(
+    "score3",
+    Number(score3).toFixed(2)
 );
 
 formData.append(
