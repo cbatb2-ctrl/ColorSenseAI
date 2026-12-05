@@ -380,6 +380,13 @@ function readCenterPixel(){
 // =============================================
 
 saveBtn.addEventListener("click",()=>{
+const colorNameSelect = document.getElementById("referenceColorName");
+const referenceColorName = colorNameSelect ? colorNameSelect.value : "";
+
+if (!referenceColorName) {
+    alert("กรุณาเลือกชื่อสีต้นแบบก่อนตั้งค่าสี");
+    return;
+}
 
     referenceColor={
 
@@ -388,7 +395,7 @@ saveBtn.addEventListener("click",()=>{
         b:currentB
 
     };
-
+window.currentReferenceColorName = referenceColorName;
     referenceBox.style.background=
 
         `rgb(${currentR},${currentG},${currentB})`;
@@ -593,47 +600,54 @@ recordBtn.addEventListener("click",()=>{
     // ==========================================
 // AI Coach
 // ==========================================
+const progressData = {
+    scores: [
+        score1,
+        score2,
+        score3
+    ].filter(score => Number.isFinite(score)),
 
-if(attempt === 0){
+    rgbs: [
+        rgbAttempt1,
+        rgbAttempt2,
+        rgbAttempt3
+    ].filter(rgb => rgb !== null)
+};
+
+if (attempt === 0) {
 
     updateAICoach(
         rgbAttempt1,
         referenceColor,
         score1,
-        1
+        1,
+        progressData
     );
 
 }
-else if(attempt === 1){
+else if (attempt === 1) {
 
     updateAICoach(
         rgbAttempt2,
         referenceColor,
         score2,
-        2
+        2,
+        progressData
     );
 
 }
-else if(attempt === 2){
+else if (attempt === 2) {
 
     updateAICoach(
         rgbAttempt3,
         referenceColor,
         score3,
-        3
+        3,
+        progressData
     );
 
 }
-else if(attempt === 2){
 
-    updateAICoach(
-        rgbAttempt3,
-        referenceColor,
-        score3,
-        3
-    );
-
-}
     // เพิ่มจำนวนครั้ง
     attempt++;
 
@@ -708,7 +722,15 @@ submitBtn.addEventListener("click", async ()=>{
     // ===============================
 // เตรียมข้อมูลสำหรับส่ง
 // ===============================
+// ตรวจสอบคะแนนทั้ง 3 ครั้งก่อนส่ง
+const attemptScores = [score1, score2, score3];
 
+if (!attemptScores.every(
+    score => Number.isFinite(score) && score >= 0 && score <= 100
+)) {
+    alert("ไม่พบคะแนนครบทั้ง 3 ครั้ง กรุณาตรวจสอบผลการทดลองก่อนส่ง");
+    return;
+}
 const formData = new URLSearchParams();
 
 formData.append(
@@ -726,14 +748,21 @@ formData.append(
     document.getElementById("studentRoom").value
 );
 
-formData.append("r", currentR);
-formData.append("g", currentG);
-formData.append("b", currentB);
+formData.append("r", bestRGB.r);
+formData.append("g", bestRGB.g);
+formData.append("b", bestRGB.b);
+
 
 formData.append(
     "similarity",
     bestScore.toFixed(2)
 );
+
+// คะแนนการทดลองทั้ง 3 ครั้ง
+formData.append("score1", Number(score1).toFixed(2));
+formData.append("score2", Number(score2).toFixed(2));
+formData.append("score3", Number(score3).toFixed(2));
+
 
 formData.append(
     "result",
