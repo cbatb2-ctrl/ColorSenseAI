@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COLOR WHEEL INTERACTIVE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#242832;font-family:Arial,"Tahoma",sans-serif}
+header{background:#fff;padding:18px 22px;border-bottom:1px solid #ddd}
+header h1{font-size:23px;margin:0;color:#222}
+header p{margin:5px 0 0;color:#777;font-size:13px}
+main{max-width:1050px;margin:20px auto;padding:0 14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button{cursor:pointer;border:1px solid #ddd;background:white;color:#333;border-radius:8px;padding:10px 14px;font-size:14px}
+button.active,button.primary{background:#252b38;color:white;border-color:#252b38}
+button:disabled{opacity:.4;cursor:not-allowed}
+.panel{background:white;border:1px solid #e5e5e5;border-radius:14px;padding:18px;margin-bottom:15px}
+h2{font-size:18px;margin:0 0 12px}
+.sub{font-size:13px;color:#777;line-height:1.6}
+.layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(250px,1fr);gap:20px;align-items:center}
+.wheel-wrap{max-width:440px;margin:auto;width:100%}
+svg{width:100%;height:auto;display:block}
+.segment{cursor:pointer;stroke:white;stroke-width:2;transition:opacity .15s}
+.segment:hover{stroke:#222;stroke-width:3}
+.wheel-label{font-size:11px;fill:#222;pointer-events:none;font-weight:bold}
+.center-label{font-size:12px;fill:#333;font-weight:bold;text-anchor:middle}
+.color-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+.color-option{display:flex;align-items:center;gap:8px;font-size:13px}
+.color-option input{width:17px;height:17px;accent-color:#333}
+.swatch{width:24px;height:24px;border-radius:5px;flex-shrink:0;border:1px solid #ddd}
+.mode-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mode-list button{font-size:13px}
+.result-colors{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.result-item{text-align:center;font-size:12px;min-width:65px}
+.result-item .swatch{width:55px;height:45px;margin:auto auto 5px}
+.note{background:#f5f6f8;padding:12px;border-radius:9px;font-size:13px;line-height:1.7}
+.question{font-size:17px;font-weight:bold;margin:16px 0}
+.answer{display:block;padding:12px;border:1px solid #ddd;border-radius:8px;margin:8px 0;cursor:pointer;font-size:14px}
+.answer:has(input:checked){border-color:#333;background:#f4f4f4}
+.answer input{margin-right:8px}
+footer{text-align:center;color:#777;font-size:13px;padding:22px}
+footer strong{display:block;color:#333;margin-top:5px}
+.hidden{display:none!important}
+@media(max-width:650px){.layout{grid-template-columns:1fr}.panel{padding:13px}.wheel-wrap{max-width:350px}.color-list{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>COLOR WHEEL INTERACTIVE</h1>
+<p>วงจรสีและการเรียนรู้ทฤษฎีสี สำหรับวิชาทัศนศิลป์</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="wheel">วงจรสี</button>
+<button data-tab="lesson">บทเรียน</button>
+<button data-tab="quiz">แบบทดสอบ</button>
+</nav>
+
+<section id="wheel" class="tab">
+<div class="panel">
+<h2>วงจรสี 12 สี</h2>
+<p class="sub">คลิกส่วนของวงจรสี หรือเลือกจากช่องด้านล่าง สามารถเลือกได้หลายสี</p>
+<div class="layout">
+<div class="wheel-wrap"><svg id="colorWheel" viewBox="0 0 400 400" aria-label="วงจรสี 12 สี"></svg></div>
+<div>
+<h2>เลือกสีที่ต้องการศึกษา</h2>
+<div id="colorList" class="color-list"></div>
+<p class="sub">สีแรกที่เลือกจะเป็นสีหลักในการวิเคราะห์ความสัมพันธ์</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button id="clearBtn">ล้างการเลือก</button>
+<button id="allBtn">เลือกทั้งหมด</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>ศึกษาความสัมพันธ์ของสี</h2>
+<div class="mode-list" id="modeList"></div>
+<div class="note" id="modeDescription" style="margin-top:14px">เลือกสีหลักและรูปแบบความสัมพันธ์เพื่อดูผลลัพธ์</div>
+<div id="resultColors" class="result-colors"></div>
+</div>
+</section>
+
+<section id="lesson" class="tab hidden">
+<div class="panel">
+<h2>บทเรียนทฤษฎีสี</h2>
+<div id="lessonContent"></div>
+</div>
+</section>
+
+<section id="quiz" class="tab hidden">
+<div class="panel">
+<h2>แบบทดสอบทฤษฎีสี</h2>
+<div id="quizArea"></div>
+</div>
+</section>
+</main>
+<footer>
+สื่อการเรียนรู้ทัศนศิลป์
+<strong>พัฒนาโดย ครูเฉลิมพล สระ</strong>
+ตำแหน่ง ครู
+</footer>
+
+<script>
+const colors=[
+{name:"แดง",hex:"#F20D18"},
+{name:"แดงส้ม",hex:"#FF4B00"},
+{name:"ส้ม",hex:"#FF8500"},
+{name:"เหลืองส้ม",hex:"#FFC000"},
+{name:"เหลือง",hex:"#F5ED00"},
+{name:"เหลืองเขียว",hex:"#9BCB16"},
+{name:"เขียว",hex:"#159B32"},
+{name:"น้ำเงินเขียว",hex:"#009D70"},
+{name:"น้ำเงิน",hex:"#1257E8"},
+{name:"น้ำเงินม่วง",hex:"#2933A8"},
+{name:"ม่วง",hex:"#8500A8"},
+{name:"ม่วงแดง",hex:"#D00075"}
+];
+
+const modes=[
+["complement","สีคู่ตรงข้าม"],
+["analogous","สีข้างเคียง"],
+["triadic","สีสามเส้า"],
+["split","คู่ตรงข้ามเยื้อง"],
+["tetradic","สีสี่เหลี่ยม"],
+["warm","โทนร้อน"],
+["cool","โทนเย็น"],
+["mono","สีเอกรงค์"],
+["neutral","สีกลาง"]
+];
+
+const descriptions={
+complement:"สีที่อยู่ตรงข้ามกันในวงจรสี ห่างกัน 180 องศา ให้ความแตกต่างและความโดดเด่น",
+analogous:"สีที่อยู่ติดกันในวงจรสี มักให้ความรู้สึกกลมกลืนต่อเนื่อง",
+triadic:"สีสามสีที่มีระยะห่างเท่ากันรอบวงจรสี",
+split:"เลือกสีหลักและสีสองสีที่อยู่ข้างเคียงสีคู่ตรงข้าม",
+tetradic:"การใช้สีสี่สีที่เป็นคู่ตรงข้ามสองคู่",
+warm:"สีที่ให้ความรู้สึกอบอุ่น เช่น แดง ส้ม และเหลือง",
+cool:"สีที่ให้ความรู้สึกสงบ เย็นสบาย เช่น เขียวและน้ำเงิน",
+mono:"ใช้สีเดียวโดยปรับระดับความสว่างและความเข้ม",
+neutral:"สีที่ช่วยสร้างสมดุล เช่น ขาว เทา ดำ น้ำตาล และเบจ"
+};
+
+let selected=[0];
+let currentMode="complement";
+
+const svgNS="http://www.w3.org/2000/svg";
+function el(tag,attrs={},text=""){
+const e=document.createElementNS(svgNS,tag);
+Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+if(text)e.textContent=text;
+return e;
+}
+function polar(cx,cy,r,a){
+const rad=(a-90)*Math.PI/180;
+return [cx+r*Math.cos(rad),cy+r*Math.sin(rad)];
+}
+function sectorPath(a1,a2){
+const p1=polar(200,200,180,a1);
+const p2=polar(200,200,180,a2);
+const p3=polar(200,200,65,a2);
+const p4=polar(200,200,65,a1);
+return `M ${p1} A 180 180 0 0 1 ${p2} L ${p3} A 65 65 0 0 0 ${p4} Z`;
+}
+function drawWheel(){
+const svg=document.getElementById("colorWheel");
+svg.innerHTML="";
+colors.forEach((c,i)=>{
+const a1=i*30-15,a2=i*30+15;
+const path=el("path",{d:sectorPath(a1,a2),fill:c.hex,class:"segment","data-index":i});
+path.addEventListener("click",()=>toggleColor(i));
+svg.appendChild(path);
+const [x,y]=polar(200,200,125,i*30);
+const label=el("text",{x,y,"text-anchor":"middle","dominant-baseline":"middle",class:"wheel-label"},c.name);
+svg.appendChild(label);
+if(selected.includes(i)){
+const [sx,sy]=polar(200,200,155,i*30);
+svg.appendChild(el("circle",{cx:sx,cy:sy,r:12,fill:"white",stroke:"#222","stroke-width":2}));
+svg.appendChild(el("text",{x:sx,y:sy+4,"text-anchor":"middle","font-size":12,fill:"#222"},"✓"));
+}
+});
+svg.appendChild(el("circle",{cx:200,cy:200,r:59,fill:"white",stroke:"#ddd"}));
+svg.appendChild(el("text",{x:200,y:195,class:"center-label"},"COLOR"));
+svg.appendChild(el("text",{x:200,y:211,class:"center-label"},"WHEEL"));
+}
+function toggleColor(i){
+if(selected.includes(i))selected=selected.filter(x=>x!==i);
+else selected.push(i);
+drawAll();
+}
+function renderColorList(){
+const list=document.getElementById("colorList");
+list.innerHTML="";
+colors.forEach((c,i)=>{
+const label=document.createElement("label");
+label.className="color-option";
+const input=document.createElement("input");
+input.type="checkbox";input.checked=selected.includes(i);
+input.addEventListener("change",()=>toggleColor(i));
+const sw=document.createElement("span");sw.className="swatch";sw.style.background=c.hex;
+const name=document.createElement("span");name.textContent=c.name;
+label.append(input,sw,name);list.appendChild(label);
+});
+}
+function indicesForMode(){
+const base=selected.length?selected[0]:0;
+if(currentMode==="complement")return [base,(base+6)%12];
+if(currentMode==="analogous")return [(base+11)%12,base,(base+1)%12];
+if(currentMode==="triadic")return [base,(base+4)%12,(base+8)%12];
+if(currentMode==="split")return [base,(base+5)%12,(base+7)%12];
+if(currentMode==="tetradic")return [base,(base+3)%12,(base+6)%12,(base+9)%12];
+if(currentMode==="warm")return [0,1,2,3,4,11];
+if(currentMode==="cool")return [5,6,7,8,9,10];
+if(currentMode==="mono")return [base];
+return [];
+}
+function renderModes(){
+const box=document.getElementById("modeList");box.innerHTML="";
+modes.forEach(([id,name])=>{
+const b=document.createElement("button");
+b.textContent=name;b.className=currentMode===id?"active":"";
+b.addEventListener("click",()=>{currentMode=id;renderModes();renderResults()});
+box.appendChild(b);
+});
+}
+function renderResults(){
+const desc=document.getElementById("modeDescription");
+const result=document.getElementById("resultColors");
+desc.textContent=descriptions[currentMode];
+result.innerHTML="";
+let items=indicesForMode();
+if(currentMode==="neutral"){
+items=[["ขาว","#FFFFFF"],["เทาอ่อน","#BDBDBD"],["เทา","#777777"],["เทาเข้ม","#444444"],["ดำ","#171717"],["น้ำตาล","#795548"],["เบจ","#D7C4A5"]];
+}
+if(currentMode==="mono"){
+const base=colors[selected.length?selected[0]:0].hex;
+items=[["อ่อนมาก",mix(base,"#FFFFFF",.75)],["อ่อน",mix(base,"#FFFFFF",.4)],["สีหลัก",base],["เข้ม",mix(base,"#000000",.3)]];
+}
+items.forEach(item=>{
+const name=Array.isArray(item)?item[0]:colors[item].name;
+const hex=Array.isArray(item)?item[1]:colors[item].hex;
+const wrap=document.createElement("div");wrap.className="result-item";
+const sw=document.createElement("div");sw.className="swatch";sw.style.background=hex;
+const txt=document.createElement("div");txt.textContent=name;
+const code=document.createElement("div");code.className="sub";code.textContent=hex;
+wrap.append(sw,txt,code);result.appendChild(wrap);
+});
+}
+function mix(a,b,t){
+const parse=h=>h.match(/\w\w/g).map(x=>parseInt(x,16));
+const A=parse(a),B=parse(b);
+return "#"+A.map((v,i)=>Math.round(v*(1-t)+B[i]*t).toString(16).padStart(2,"0")).join("");
+}
+function drawAll(){drawWheel();renderColorList();renderResults()}
+document.getElementById("clearBtn").onclick=()=>{selected=[];drawAll()};
+document.getElementById("allBtn").onclick=()=>{selected=colors.map((_,i)=>i);drawAll()};
+
+document.querySelectorAll("nav button").forEach(btn=>{
+btn.addEventListener("click",()=>{
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b===btn));
+document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("hidden",t.id!==btn.dataset.tab));
+});
+});
+
+const lessons=[
+["สีขั้นที่ 1","แดง เหลือง และน้ำเงิน เป็นแม่สีตามทฤษฎีสีแบบดั้งเดิม (RYB)"],
+["สีขั้นที่ 2","ส้ม เขียว และม่วง เกิดจากการผสมแม่สีสองสี"],
+["สีขั้นที่ 3","เกิดจากการผสมสีขั้นที่ 1 กับสีขั้นที่ 2 ที่อยู่ติดกัน"],
+["สีคู่ตรงข้าม","สีที่อยู่ตรงข้ามกันในวงจรสี เช่น แดงกับเขียว"],
+["สีข้างเคียง","สีที่อยู่ใกล้กันบนวงจรสี ทำให้เกิดความกลมกลืน"],
+["สีโทนร้อนและเย็น","สีโทนร้อนให้ความรู้สึกอบอุ่น ส่วนสีโทนเย็นให้ความรู้สึกสงบ"],
+["สีเอกรงค์","ใช้สีเดียวแต่เปลี่ยนความอ่อนแก่และความเข้ม"],
+["Tint, Shade และ Tone","Tint คือสีผสมขาว, Shade คือสีผสมดำ และ Tone คือสีที่ปรับด้วยสีเทา"]
+];
+document.getElementById("lessonContent").innerHTML=lessons.map(x=>`<div class="note" style="margin:9px 0"><b>${x[0]}</b><br>${x[1]}</div>`).join("");
+
+const questions=[
+{q:"สีคู่ตรงข้ามของสีแดงคือสีใด",a:["เหลือง","เขียว","ม่วง","ส้ม"],c:1},
+{q:"สีสามเส้าประกอบด้วยสีจำนวนกี่สี",a:["2 สี","3 สี","4 สี","5 สี"],c:1},
+{q:"ข้อใดเป็นกลุ่มสีโทนเย็น",a:["แดง ส้ม เหลือง","เขียว น้ำเงิน ม่วง","แดง ส้ม ม่วง","เหลือง ส้ม เขียว"],c:1},
+{q:"การใช้สีเดียวโดยปรับความอ่อนแก่เรียกว่าอะไร",a:["Complementary","Analogous","Triadic","Monochromatic"],c:3},
+{q:"สีขั้นที่ 2 ได้แก่กลุ่มใด",a:["แดง เหลือง น้ำเงิน","ส้ม เขียว ม่วง","แดงส้ม เหลืองเขียว น้ำเงินม่วง","ขาว เทา ดำ"],c:1}
+];
+let qi=0,score=0,quizAnswers=[];
+function renderQuiz(){
+const area=document.getElementById("quizArea");
+if(qi>=questions.length){
+area.innerHTML=`<h2>ผลการทดสอบ</h2><p style="font-size:28px;font-weight:bold">${score} / ${questions.length} คะแนน</p><p>${score>=4?"ยอดเยี่ยม!":score>=3?"ทำได้ดี!":"ลองทบทวนบทเรียนอีกครั้งนะครับ"}</p><button class="primary" id="restart">ทำแบบทดสอบอีกครั้ง</button>`;
+document.getElementById("restart").onclick=()=>{qi=0;score=0;quizAnswers=[];renderQuiz()};
+return;
+}
+const q=questions[qi];
+area.innerHTML=`<p class="sub">ข้อ ${qi+1} จาก ${questions.length}</p><div class="question">${q.q}</div>`+
+q.a.map((a,i)=>`<label class="answer"><input type="radio" name="ans" value="${i}">${a}</label>`).join("")+
+'<button class="primary" id="submitAnswer">ตรวจคำตอบ</button><div id="feedback"></div>';
+document.getElementById("submitAnswer").onclick=()=>{
+const picked=area.querySelector('input[name="ans"]:checked');
+if(!picked){alert("กรุณาเลือกคำตอบก่อนครับ");return}
+const n=Number(picked.value);
+const correct=n===q.c;
+if(correct)score++;
+area.querySelectorAll("input").forEach(x=>x.disabled=true);
+document.getElementById("feedback").innerHTML=`<div class="note" style="margin-top:12px">${correct?"ตอบถูกต้อง ✓":"ยังไม่ถูกต้อง"}<br>คำตอบ: ${q.a[q.c]}</div>`;
+const btn=document.getElementById("submitAnswer");
+btn.textContent=qi===questions.length-1?"ดูผลคะแนน":"ข้อถัดไป";
+btn.onclick=()=>{qi++;renderQuiz()};
+};
+}
+drawAll();renderModes();renderQuiz();
+</script>
+</body>
+</html>
