@@ -86,7 +86,25 @@ svg{width:100%;height:auto;display:block}
 footer{text-align:center;color:#777;font-size:13px;padding:22px}
 footer strong{display:block;color:#333;margin-top:5px}
 .hidden{display:none!important}
-@media(max-width:650px){.layout{grid-template-columns:1fr}.panel{padding:13px}.wheel-wrap{max-width:350px}.color-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+  .layout{
+    grid-template-columns:1fr;
+  }
+  .panel{
+    padding:13px;
+  }
+  .wheel-wrap{
+    max-width:350px;
+  }
+  .color-list{
+    grid-template-columns:repeat(2,1fr);
+  }
+  .layout > div:nth-child(2){
+    width:100%;
+    max-width:none;
+    justify-self:stretch;
+  }
+}
 
 /* ===== COLOR WHEEL NEW DESIGN ===== */
 
@@ -126,8 +144,10 @@ footer strong{display:block;color:#333;margin-top:5px}
   border:1px solid #e0e3fa;
   border-radius:18px;
   padding:18px;
+  width:90%;
+  max-width:560px;
+  justify-self:end;
 }
-
 .color-list{
   gap:12px;
 }
